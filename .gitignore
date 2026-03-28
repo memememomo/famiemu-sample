@@ -1,0 +1,21 @@
+# Rust build artifacts
+/target/
+/full/target/
+
+# wasm-pack output
+/web/pkg/
+/full/web/pkg/
+
+# Logs
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

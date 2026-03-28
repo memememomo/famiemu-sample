@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Famiemu (Rust + WASM)</title>
+  <style>
+    :root {
+      --bg: #11151a;
+      --panel: #1a2028;
+      --text: #e9eef5;
+      --accent: #66e0a3;
+    }
+    body {
+      margin: 0;
+      font-family: "Iosevka", "Menlo", monospace;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #1e2b37 0%, var(--bg) 45%);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+    .app {
+      width: min(920px, 95vw);
+      padding: 20px;
+      background: color-mix(in srgb, var(--panel), #000 18%);
+      border: 1px solid #2b3542;
+      border-radius: 14px;
+    }
+    h1 { margin-top: 0; font-size: 18px; }
+    .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .toolbar.wrap { flex-wrap: wrap; }
+    input[type=file] { color: var(--text); }
+    input[type=text], input[type=number] {
+      background: #121921;
+      color: var(--text);
+      border: 1px solid #3a4a5e;
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 120px;
+    }
+    button {
+      background: #243243;
+      color: var(--text);
+      border: 1px solid #3a4a5e;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    canvas {
+      width: 100%;
+      max-width: 768px;
+      image-rendering: pixelated;
+      border: 1px solid #415268;
+      border-radius: 10px;
+      background: #02070c;
+    }
+    .status { margin-top: 8px; color: #9fb3c8; font-size: 13px; }
+    .debug {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid #314155;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--panel), #000 25%);
+    }
+    .debug h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #c6d9ed;
+    }
+    .debug-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    pre {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #b7c9db;
+      background: #0a0f14;
+      border: 1px solid #243243;
+      border-radius: 8px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .trace-line {
+      display: block;
+      white-space: pre;
+      cursor: pointer;
+    }
+    .trace-line:hover {
+      background: #16202b;
+    }
+    .trace-line.breakpoint {
+      color: #ffd89b;
+    }
+    .trace-line.current {
+      color: #e8fff1;
+      background: color-mix(in srgb, var(--accent), #000 70%);
+      border-left: 2px solid var(--accent);
+      padding-left: 6px;
+      margin-left: -8px;
+    }
+    @media (max-width: 800px) {
+      .debug-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Famiemu (Rust + WebAssembly)</h1>
+    <div class="toolbar wrap">
+      <input id="rom" type="file" accept=".nes" />
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="step">Step</button>
+      <button id="runUntil">Run Until BP</button>
+      <input id="maxSteps" type="number" min="1" value="50000" />
+    </div>
+    <div class="toolbar wrap">
+      <input id="bpAddr" type="text" placeholder="BP addr (hex)" />
+      <button id="bpAdd">Add BP</button>
+      <button id="bpRemove">Remove BP</button>
+      <button id="bpClear">Clear BP</button>
+      <button id="traceToggle">Trace: Off</button>
+      <button id="traceClear">Clear Trace</button>
+    </div>
+    <div class="toolbar wrap">
+      <input id="traceTextFilter" type="text" placeholder="Trace text filter" />
+      <input id="tracePcFrom" type="text" placeholder="PC from (hex)" />
+      <input id="tracePcTo" type="text" placeholder="PC to (hex)" />
+      <button id="traceFilterClear">Clear Filter</button>
+    </div>
+    <canvas id="screen" width="256" height="240"></canvas>
+    <div class="status" id="status">ROMを選択してください</div>
+    <section class="debug">
+      <h2>Debug</h2>
+      <div class="debug-grid">
+        <pre id="regs">Registers: -</pre>
+        <pre id="bps">Breakpoints: -</pre>
+        <pre id="mem">Memory: -</pre>
+        <pre id="trace">Trace: -</pre>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
